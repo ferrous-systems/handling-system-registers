@@ -1,0 +1,7 @@
+[package]
+name = "tock-registers-example"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+tock-registers = "0.10.1"

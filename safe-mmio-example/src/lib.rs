@@ -1,0 +1,56 @@
+//! # safe-mmio-example
+//!
+//! A very basic peripheral example using safe-mmio
+
+use bitflags::bitflags;
+use safe_mmio::fields::{ReadPure, ReadWrite};
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout};
+
+/// Represents a UART
+#[derive(Clone, Eq, FromBytes, Immutable, IntoBytes, KnownLayout, PartialEq)]
+#[repr(C, align(4))]
+pub struct MyUart {
+    /// Data FIFO
+    ///
+    /// * Read here to get a byte from the FIFO
+    /// * Write here to put a byte into the FIFO
+    pub fifo: ReadWrite<u32>,
+    /// Control Register
+    ///
+    /// Adjust various UART settings
+    pub control: ReadWrite<Control>,
+    /// Status Register
+    ///
+    /// Read-only UART status
+    pub status: ReadPure<Status>,
+}
+
+/// Control Register
+#[repr(transparent)]
+#[derive(Copy, Clone, Debug, Eq, FromBytes, Immutable, IntoBytes, KnownLayout, PartialEq)]
+pub struct Control(u32);
+
+/// Status Register
+#[repr(transparent)]
+#[derive(Copy, Clone, Debug, Eq, FromBytes, Immutable, IntoBytes, KnownLayout, PartialEq)]
+pub struct Status(u32);
+
+bitflags! {
+    impl Control: u32 {
+        /// Is this peripheral enabled
+        const ENABLE = 1 << 0;
+        /// No stop bits
+        const STOPBITS_NONE = 0b00 << 24;
+        /// One stop bit
+        const STOPBITS_ONE = 0b01 << 24;
+        /// Two stop bits
+        const STOPBITS_TWO = 0b10 << 24;
+    }
+
+    impl Status: u32 {
+        /// Does the RX FIFO have data?
+        const RX_READY = 0b10;
+        /// Does the TX FIFO have data?
+        const TX_READY = 0b01;
+    }
+}

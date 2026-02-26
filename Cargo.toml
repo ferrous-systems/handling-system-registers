@@ -1,0 +1,9 @@
+[workspace]
+resolver = "3"
+members = [
+	"derive-mmio-example",
+	"safe-mmio-example",
+	"svd2rust-example",
+	"tock-registers-example",
+]
+

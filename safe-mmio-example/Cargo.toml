@@ -1,0 +1,9 @@
+[package]
+name = "safe-mmio-example"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bitflags = "2.11.0"
+safe-mmio = "0.2.7"
+zerocopy = "0.8.40"
