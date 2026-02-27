@@ -10,13 +10,23 @@ use bitbybit::{bitenum, bitfield};
 
 /// Represents a UART
 pub struct Uart<'a> {
-    regs: MmioMyUartRegisters<'a>,
+    regs: MmioUartRegisters<'a>,
 }
 
 impl<'a> Uart<'a> {
     /// Create a UART driver, with the UART at the given address
-    pub const fn new(regs: MmioMyUartRegisters<'a>) -> Uart<'a> {
+    pub const fn new(regs: MmioUartRegisters<'a>) -> Uart<'a> {
         Uart { regs }
+    }
+
+    /// Configure the UART
+    pub fn configure(&mut self, enabled: bool, baud: u32, parity: Parity) {
+        self.regs.modify_control(|w| {
+            w.with_baud_rate(u23::from_u32(baud));
+            w.with_enable(enabled);
+            w.with_parity(parity);
+            w
+        });
     }
 
     /// Transmit a byte
@@ -32,10 +42,10 @@ impl<'a> Uart<'a> {
 
 /// Describes the UART's registers
 ///
-/// Use the [`MmioMyUartRegisters`] type to access a particular UART at a particular address.
+/// Use the [`MmioUartRegisters`] type to access a particular UART at a particular address.
 #[derive(derive_mmio::Mmio)]
 #[repr(C)]
-pub struct MyUartRegisters {
+pub struct UartRegisters {
     /// Data FIFO
     ///
     /// * Read here to get a byte from the FIFO
@@ -57,9 +67,9 @@ pub struct MyUartRegisters {
 /// Control Register
 #[bitfield(u32, debug, exclusive)]
 pub struct Control {
-    /// Number of stop bits in a frame
+    /// Parity bits for a byte
     #[bits(24..=25, rw)]
-    stop_bits: Option<StopBits>,
+    parity: Option<Parity>,
     /// Baud Rate
     #[bits(1..=23, rw)]
     baud_rate: u23,
@@ -68,16 +78,16 @@ pub struct Control {
     enable: bool,
 }
 
-/// Number of stop bits in a frame
+/// Parity bits for a byte
 #[derive(Debug)]
 #[bitenum(u2, exhaustive = false)]
-pub enum StopBits {
-    /// No stop bits
+pub enum Parity {
+    /// No parity
     None = 0,
-    /// One stop bit
-    One = 1,
-    /// Two stop bits
-    Two = 2,
+    /// Odd parity
+    Odd = 1,
+    /// Even parity
+    Even = 2,
 }
 
 /// Status Register

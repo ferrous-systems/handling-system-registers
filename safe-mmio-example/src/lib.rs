@@ -12,15 +12,41 @@ use safe_mmio::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout};
 
+/// UART parity
+pub enum Parity {
+    /// No Parity
+    None,
+    /// Odd Parity
+    Odd,
+    /// Even Parity
+    Even,
+}
+
 /// Represents a UART
 pub struct Uart<'a> {
-    regs: UniqueMmioPointer<'a, MyUartRegisters>,
+    regs: UniqueMmioPointer<'a, UartRegisters>,
 }
 
 impl<'a> Uart<'a> {
     /// Create a UART driver, with the UART at the given address
-    pub const fn new(regs: UniqueMmioPointer<'a, MyUartRegisters>) -> Uart<'a> {
+    pub const fn new(regs: UniqueMmioPointer<'a, UartRegisters>) -> Uart<'a> {
         Uart { regs }
+    }
+
+    /// Configure the UART
+    pub fn configure(&mut self, enabled: bool, baud: u32, parity: Parity) {
+        let p = match parity {
+            Parity::None => Control::empty(),
+            Parity::Odd => Control::PARITY_ENABLE,
+            Parity::Even => Control::PARITY_ENABLE | Control::PARITY_EVEN,
+        };
+        let en = if enabled {
+            Control::ENABLE
+        } else {
+            Control::empty()
+        };
+        let baud = Control::from_bits((baud << 1) & Control::BAUD_RATE.bits()).unwrap();
+        field!(self.regs, control).write(p | en | baud);
     }
 
     /// Transmit a byte
@@ -37,7 +63,7 @@ impl<'a> Uart<'a> {
 /// Describes the UART's registers
 #[derive(Clone, Eq, FromBytes, Immutable, IntoBytes, KnownLayout, PartialEq)]
 #[repr(C, align(4))]
-pub struct MyUartRegisters {
+pub struct UartRegisters {
     /// Data FIFO
     ///
     /// * Read here to get a byte from the FIFO
@@ -67,12 +93,12 @@ bitflags! {
     impl Control: u32 {
         /// Is this peripheral enabled
         const ENABLE = 1 << 0;
-        /// No stop bits
-        const STOPBITS_NONE = 0b00 << 24;
-        /// One stop bit
-        const STOPBITS_ONE = 0b01 << 24;
-        /// Two stop bits
-        const STOPBITS_TWO = 0b10 << 24;
+        /// Baud Rate
+        const BAUD_RATE = 0x7F_FFFF << 1;
+        /// Parity Enabled
+        const PARITY_ENABLE = 0b01 << 24;
+        /// Even Parity
+        const PARITY_EVEN = 0b10 << 24;
     }
 
     impl Status: u32 {

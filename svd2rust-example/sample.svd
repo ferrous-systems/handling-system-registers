@@ -29,7 +29,7 @@
   <resetMask>0xFFFFFFFF</resetMask>
   <peripherals>
     <peripheral>
-      <name>MYUART</name>
+      <name>Uart</name>
       <version>1.0</version>
       <description>A fake UART</description>
       <baseAddress>0x40010000</baseAddress>
@@ -88,24 +88,24 @@
               <access>read-write</access>
             </field>
             <field>
-              <name>STOP_BITS</name>
-              <description> Number of stop bits in a frame</description>
+              <name>PARITY</name>
+              <description>Parity bits for a byte</description>
               <bitRange>[25:24]</bitRange>
               <enumeratedValues>
                 <enumeratedValue>
                   <name>None</name>
-                  <description>No stop bits</description>
+                  <description>No parity bits</description>
                   <value>0</value>
                 </enumeratedValue>
                 <enumeratedValue>
-                  <name>One</name>
-                  <description>One stop bit</description>
+                  <name>Even</name>
+                  <description>Even parity</description>
                   <value>1</value>
                 </enumeratedValue>
                 <enumeratedValue>
-                  <name>Two</name>
-                  <description>Two stop bits</description>
-                  <value>2</value>
+                  <name>Odd</name>
+                  <description>Odd parity</description>
+                  <value>3</value>
                 </enumeratedValue>
               </enumeratedValues>
             </field>

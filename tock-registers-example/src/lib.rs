@@ -12,7 +12,7 @@ use tock_registers::{register_bitfields, register_structs};
 
 /// Represents a UART
 pub struct Uart {
-    regs: &'static mut MyUartRegisters,
+    regs: &'static mut UartRegisters,
 }
 
 impl Uart {
@@ -22,10 +22,21 @@ impl Uart {
     ///
     /// The pointer `addr` must point to a valid UART structure, with
     /// appropriate alignment.
-    pub const unsafe fn new(addr: *mut MyUartRegisters) -> Uart {
+    pub const unsafe fn new(addr: *mut UartRegisters) -> Uart {
         Uart {
             regs: unsafe { &mut *addr },
         }
+    }
+
+    /// Configure the UART
+    pub fn configure(&mut self, enabled: bool, baud: u32, parity: Control::parity::Value) {
+        use tock_registers::interfaces::ReadWriteable;
+
+        self.regs.control.modify(
+            Control::parity.val(parity as u32)
+                + Control::enable.val(enabled as u32)
+                + Control::baud_rate.val(baud),
+        );
     }
 
     /// Transmit a byte
@@ -43,7 +54,7 @@ impl Uart {
 
 register_structs! {
     /// Describes the UART's registers
-    pub MyUartRegisters {
+    pub UartRegisters {
         /// Data FIFO
         ///
         /// * Read here to get a byte from the FIFO
@@ -65,14 +76,14 @@ register_structs! {
 register_bitfields![u32,
      /// Control Register
     pub Control [
-        /// Number of stop bits in a frame
-        stop_bits OFFSET(24) NUMBITS(2) [
-            /// No stop bits
+        /// Parity bits for a byte
+        parity OFFSET(24) NUMBITS(2) [
+            /// No Parity
             None = 0,
-            /// One stop bit
-            One = 1,
-            /// Two stop bits
-            Two = 2
+            /// Odd Parity
+            Odd = 1,
+            /// Even Parity
+            Even = 3
         ],
         /// Baud Rate
         baud_rate OFFSET(1) NUMBITS(23) [],

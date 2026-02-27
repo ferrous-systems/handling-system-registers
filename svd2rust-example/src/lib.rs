@@ -898,14 +898,14 @@ unsafe impl cortex_m::interrupt::InterruptNumber for Interrupt {
     }
 }
 #[doc = "A fake UART"]
-pub type Myuart = crate::Periph<myuart::RegisterBlock, 0x4001_0000>;
-impl core::fmt::Debug for Myuart {
+pub type Uart = crate::Periph<uart::RegisterBlock, 0x4001_0000>;
+impl core::fmt::Debug for Uart {
     fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-        f.debug_struct("Myuart").finish()
+        f.debug_struct("Uart").finish()
     }
 }
 #[doc = "A fake UART"]
-pub mod myuart {
+pub mod uart {
     #[repr(C)]
     #[doc = "Register block"]
     pub struct RegisterBlock {
@@ -1037,77 +1037,77 @@ pub mod myuart {
         pub type BaudRateR = crate::FieldReader<u32>;
         #[doc = "Field `BAUD_RATE` writer - Baud Rate"]
         pub type BaudRateW<'a, REG> = crate::FieldWriter<'a, REG, 23, u32>;
-        #[doc = "Number of stop bits in a frame\n\nValue on reset: 0"]
+        #[doc = "Parity bits for a byte\n\nValue on reset: 0"]
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
         #[repr(u8)]
-        pub enum StopBits {
-            #[doc = "0: No stop bits"]
+        pub enum Parity {
+            #[doc = "0: No parity bits"]
             None = 0,
-            #[doc = "1: One stop bit"]
-            One = 1,
-            #[doc = "2: Two stop bits"]
-            Two = 2,
+            #[doc = "1: Even parity"]
+            Even = 1,
+            #[doc = "3: Odd parity"]
+            Odd = 3,
         }
-        impl From<StopBits> for u8 {
+        impl From<Parity> for u8 {
             #[inline(always)]
-            fn from(variant: StopBits) -> Self {
+            fn from(variant: Parity) -> Self {
                 variant as _
             }
         }
-        impl crate::FieldSpec for StopBits {
+        impl crate::FieldSpec for Parity {
             type Ux = u8;
         }
-        impl crate::IsEnum for StopBits {}
-        #[doc = "Field `STOP_BITS` reader - Number of stop bits in a frame"]
-        pub type StopBitsR = crate::FieldReader<StopBits>;
-        impl StopBitsR {
+        impl crate::IsEnum for Parity {}
+        #[doc = "Field `PARITY` reader - Parity bits for a byte"]
+        pub type ParityR = crate::FieldReader<Parity>;
+        impl ParityR {
             #[doc = "Get enumerated values variant"]
             #[inline(always)]
-            pub const fn variant(&self) -> Option<StopBits> {
+            pub const fn variant(&self) -> Option<Parity> {
                 match self.bits {
-                    0 => Some(StopBits::None),
-                    1 => Some(StopBits::One),
-                    2 => Some(StopBits::Two),
+                    0 => Some(Parity::None),
+                    1 => Some(Parity::Even),
+                    3 => Some(Parity::Odd),
                     _ => None,
                 }
             }
-            #[doc = "No stop bits"]
+            #[doc = "No parity bits"]
             #[inline(always)]
             pub fn is_none(&self) -> bool {
-                *self == StopBits::None
+                *self == Parity::None
             }
-            #[doc = "One stop bit"]
+            #[doc = "Even parity"]
             #[inline(always)]
-            pub fn is_one(&self) -> bool {
-                *self == StopBits::One
+            pub fn is_even(&self) -> bool {
+                *self == Parity::Even
             }
-            #[doc = "Two stop bits"]
+            #[doc = "Odd parity"]
             #[inline(always)]
-            pub fn is_two(&self) -> bool {
-                *self == StopBits::Two
+            pub fn is_odd(&self) -> bool {
+                *self == Parity::Odd
             }
         }
-        #[doc = "Field `STOP_BITS` writer - Number of stop bits in a frame"]
-        pub type StopBitsW<'a, REG> = crate::FieldWriter<'a, REG, 2, StopBits>;
-        impl<'a, REG> StopBitsW<'a, REG>
+        #[doc = "Field `PARITY` writer - Parity bits for a byte"]
+        pub type ParityW<'a, REG> = crate::FieldWriter<'a, REG, 2, Parity>;
+        impl<'a, REG> ParityW<'a, REG>
         where
             REG: crate::Writable + crate::RegisterSpec,
             REG::Ux: From<u8>,
         {
-            #[doc = "No stop bits"]
+            #[doc = "No parity bits"]
             #[inline(always)]
             pub fn none(self) -> &'a mut crate::W<REG> {
-                self.variant(StopBits::None)
+                self.variant(Parity::None)
             }
-            #[doc = "One stop bit"]
+            #[doc = "Even parity"]
             #[inline(always)]
-            pub fn one(self) -> &'a mut crate::W<REG> {
-                self.variant(StopBits::One)
+            pub fn even(self) -> &'a mut crate::W<REG> {
+                self.variant(Parity::Even)
             }
-            #[doc = "Two stop bits"]
+            #[doc = "Odd parity"]
             #[inline(always)]
-            pub fn two(self) -> &'a mut crate::W<REG> {
-                self.variant(StopBits::Two)
+            pub fn odd(self) -> &'a mut crate::W<REG> {
+                self.variant(Parity::Odd)
             }
         }
         impl R {
@@ -1121,10 +1121,10 @@ pub mod myuart {
             pub fn baud_rate(&self) -> BaudRateR {
                 BaudRateR::new((self.bits >> 1) & 0x007f_ffff)
             }
-            #[doc = "Bits 24:25 - Number of stop bits in a frame"]
+            #[doc = "Bits 24:25 - Parity bits for a byte"]
             #[inline(always)]
-            pub fn stop_bits(&self) -> StopBitsR {
-                StopBitsR::new(((self.bits >> 24) & 3) as u8)
+            pub fn parity(&self) -> ParityR {
+                ParityR::new(((self.bits >> 24) & 3) as u8)
             }
         }
         impl W {
@@ -1138,10 +1138,10 @@ pub mod myuart {
             pub fn baud_rate(&mut self) -> BaudRateW<'_, ControlSpec> {
                 BaudRateW::new(self, 1)
             }
-            #[doc = "Bits 24:25 - Number of stop bits in a frame"]
+            #[doc = "Bits 24:25 - Parity bits for a byte"]
             #[inline(always)]
-            pub fn stop_bits(&mut self) -> StopBitsW<'_, ControlSpec> {
-                StopBitsW::new(self, 24)
+            pub fn parity(&mut self) -> ParityW<'_, ControlSpec> {
+                ParityW::new(self, 24)
             }
         }
         #[doc = "Control Register\n\nYou can [`read`](crate::Reg::read) this register and get [`control::R`](R). You can [`reset`](crate::Reg::reset), [`write`](crate::Reg::write), [`write_with_zero`](crate::Reg::write_with_zero) this register using [`control::W`](W). You can also [`modify`](crate::Reg::modify) this register. See [API](https://docs.rs/svd2rust/#read--modify--write-api)."]
@@ -1277,8 +1277,8 @@ static mut DEVICE_PERIPHERALS: bool = false;
 #[doc = r" All the peripherals."]
 #[allow(non_snake_case)]
 pub struct Peripherals {
-    #[doc = "MYUART"]
-    pub myuart: Myuart,
+    #[doc = "Uart"]
+    pub uart: Uart,
 }
 impl Peripherals {
     #[doc = r" Returns all the peripherals *once*."]
@@ -1301,7 +1301,7 @@ impl Peripherals {
     pub unsafe fn steal() -> Self {
         DEVICE_PERIPHERALS = true;
         Peripherals {
-            myuart: Myuart::steal(),
+            uart: Uart::steal(),
         }
     }
 }
