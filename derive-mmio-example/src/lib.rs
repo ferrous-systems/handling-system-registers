@@ -2,15 +2,40 @@
 //!
 //! A very basic peripheral example using derive-mmio and bitbybit
 
+#![no_std]
+#![deny(missing_docs)]
+
 use arbitrary_int::u23;
 use bitbybit::{bitenum, bitfield};
 
 /// Represents a UART
+pub struct Uart<'a> {
+    regs: MmioMyUartRegisters<'a>,
+}
+
+impl<'a> Uart<'a> {
+    /// Create a UART driver, with the UART at the given address
+    pub const fn new(regs: MmioMyUartRegisters<'a>) -> Uart<'a> {
+        Uart { regs }
+    }
+
+    /// Transmit a byte
+    ///
+    /// Blocks until space available
+    pub fn transmit(&mut self, byte: u8) {
+        while !self.regs.read_status().tx_ready() {
+            core::hint::spin_loop();
+        }
+        self.regs.write_fifo(byte as u32);
+    }
+}
+
+/// Describes the UART's registers
 ///
-/// Use the [`MmioMyUart`] type to access a particular UART at a particular address.
+/// Use the [`MmioMyUartRegisters`] type to access a particular UART at a particular address.
 #[derive(derive_mmio::Mmio)]
 #[repr(C)]
-pub struct MyUart {
+pub struct MyUartRegisters {
     /// Data FIFO
     ///
     /// * Read here to get a byte from the FIFO

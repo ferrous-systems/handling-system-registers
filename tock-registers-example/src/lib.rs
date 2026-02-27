@@ -2,12 +2,48 @@
 //!
 //! A very basic peripheral example using tock-registers
 
+#![no_std]
+
+// I can't seem add enough documentation to the bitflags! code to satisfy this
+// #![deny(missing_docs)]
+
 use tock_registers::registers::{ReadOnly, ReadWrite};
 use tock_registers::{register_bitfields, register_structs};
 
+/// Represents a UART
+pub struct Uart {
+    regs: &'static mut MyUartRegisters,
+}
+
+impl Uart {
+    /// Create a UART driver, with the UART at the given address
+    ///
+    /// # Safety
+    ///
+    /// The pointer `addr` must point to a valid UART structure, with
+    /// appropriate alignment.
+    pub const unsafe fn new(addr: *mut MyUartRegisters) -> Uart {
+        Uart {
+            regs: unsafe { &mut *addr },
+        }
+    }
+
+    /// Transmit a byte
+    ///
+    /// Blocks until space available
+    pub fn transmit(&mut self, byte: u8) {
+        use tock_registers::interfaces::{Readable, Writeable};
+
+        while self.regs.status.read(Status::tx_ready) == 0 {
+            core::hint::spin_loop();
+        }
+        self.regs.fifo.set(byte as u32);
+    }
+}
+
 register_structs! {
-    /// A driver for a fake UART
-    pub MyUart {
+    /// Describes the UART's registers
+    pub MyUartRegisters {
         /// Data FIFO
         ///
         /// * Read here to get a byte from the FIFO

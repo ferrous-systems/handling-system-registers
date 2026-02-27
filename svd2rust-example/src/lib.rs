@@ -940,18 +940,18 @@ pub mod myuart {
         #[doc = "Register `DATA` writer"]
         pub type W = crate::W<DataSpec>;
         #[doc = "Field `BYTE` reader - "]
-        pub type ByteR = crate::FieldReader<u16>;
+        pub type ByteR = crate::FieldReader;
         #[doc = "Field `BYTE` writer - "]
-        pub type ByteW<'a, REG> = crate::FieldWriter<'a, REG, 9, u16>;
+        pub type ByteW<'a, REG> = crate::FieldWriter<'a, REG, 8>;
         impl R {
-            #[doc = "Bits 0:8"]
+            #[doc = "Bits 0:7"]
             #[inline(always)]
             pub fn byte(&self) -> ByteR {
-                ByteR::new((self.bits & 0x01ff) as u16)
+                ByteR::new((self.bits & 0xff) as u8)
             }
         }
         impl W {
-            #[doc = "Bits 0:8"]
+            #[doc = "Bits 0:7"]
             #[inline(always)]
             pub fn byte(&mut self) -> ByteW<'_, DataSpec> {
                 ByteW::new(self, 0)

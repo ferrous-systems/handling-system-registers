@@ -2,14 +2,42 @@
 //!
 //! A very basic peripheral example using safe-mmio
 
+#![no_std]
+#![deny(missing_docs)]
+
 use bitflags::bitflags;
-use safe_mmio::fields::{ReadPure, ReadWrite};
+use safe_mmio::{
+    UniqueMmioPointer, field,
+    fields::{ReadPure, ReadWrite},
+};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout};
 
 /// Represents a UART
+pub struct Uart<'a> {
+    regs: UniqueMmioPointer<'a, MyUartRegisters>,
+}
+
+impl<'a> Uart<'a> {
+    /// Create a UART driver, with the UART at the given address
+    pub const fn new(regs: UniqueMmioPointer<'a, MyUartRegisters>) -> Uart<'a> {
+        Uart { regs }
+    }
+
+    /// Transmit a byte
+    ///
+    /// Blocks until space available
+    pub fn transmit(&mut self, byte: u8) {
+        while !field!(self.regs, status).read().contains(Status::TX_READY) {
+            core::hint::spin_loop();
+        }
+        field!(self.regs, fifo).write(byte as u32);
+    }
+}
+
+/// Describes the UART's registers
 #[derive(Clone, Eq, FromBytes, Immutable, IntoBytes, KnownLayout, PartialEq)]
 #[repr(C, align(4))]
-pub struct MyUart {
+pub struct MyUartRegisters {
     /// Data FIFO
     ///
     /// * Read here to get a byte from the FIFO

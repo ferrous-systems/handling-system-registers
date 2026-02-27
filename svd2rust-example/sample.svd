@@ -51,7 +51,7 @@
             <field>
               <name>BYTE</name>
               <description></description>
-              <bitRange>[8:0]</bitRange>
+              <bitRange>[7:0]</bitRange>
             </field>
           </fields>
         </register>
