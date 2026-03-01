@@ -2,6 +2,10 @@
 name = "derive-mmio-example"
 version = "0.1.0"
 edition = "2024"
+licence = "CC-BY-SA 4.0"
+description = "An example UART driver, built with derive-mmio and bitbybit"
+repository = "https://github.com/ferrous-systems/handling-system-registers"
+
 
 [dependencies]
 arbitrary-int = "2.1.1"
