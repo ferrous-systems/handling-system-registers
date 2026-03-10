@@ -1,6 +1,6 @@
 # Handling System Registers
 
-This is a collection of code examples to accompany the blog post of the same name at <https://www.ferrous-systems.pages.dev/blog/handling-system-registers/>.
+This is a collection of code examples to accompany the blog post of the same name at <https://www.ferrous-systems.com/blog/handling-system-registers/>. Note that this repo was posted before the blog, so if you get a 404, try again later.
 
 There are four examples here:
 
